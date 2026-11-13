@@ -23,7 +23,7 @@ yang menampilkan layar host lewat H.264 dan mengirim balik input.
 
 ## Struktur
 - `crates/udroid-protocol`: pesan v2, normalisasi koordinat, parser QR (SELESAI)
-- `crates/udroid-core`: distro, proot, `input.rs` (input->X11), `session.rs` (handshake PIN) (SELESAI)
+- `crates/udroid-core`: distro, proot, `input.rs`, `session.rs`, `pairing.rs` (SELESAI)
 - `android/app`, `android/extended-client`: BELUM
 - `docs/`: UI_GUIDE.md, ROADMAP.md
 
@@ -31,7 +31,7 @@ yang menampilkan layar host lewat H.264 dan mengirim balik input.
 - [x] 1. Protokol v2
 - [x] 2. Penerjemah input -> X11
 - [x] 3. Sesi & handshake PIN
-- [ ] 4. Pembuat PIN + URI QR
+- [x] 4. Pembuat PIN + URI QR (`pairing.rs`; sumber acak disuplai Android SecureRandom)
 - [ ] 5. Logika installer rootfs (folder, checksum, rencana langkah)
 - [ ] 6. Pengaturan encoder otomatis dari kemampuan tablet
 
@@ -41,7 +41,7 @@ Fase berikutnya: 1 Gradle+JNI, 2 X11 (tanam Termux:X11), 3 OTG+overlay, 4 storag
 Termux, folder `~/udroid`, tes: `cargo test`. Build APK nanti via PC/Android Studio atau GitHub Actions.
 
 ## Langkah berikutnya
-Core langkah 4 (pembuat PIN + URI QR).
+Core langkah 5 (logika installer rootfs: folder, checksum, rencana langkah).
 
 ## Yang sudah dicoba / gagal
 (kosong)

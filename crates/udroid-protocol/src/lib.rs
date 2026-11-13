@@ -233,10 +233,10 @@ pub fn parse_connect_uri(uri: &str) -> Option<ConnectInfo> {
     for kv in q.split('&') {
         let (k, v) = kv.split_once('=')?;
         match k {
-            "ssid" => info.ssid = Some(v.to_string()),
-            "pass" => info.pass = Some(v.to_string()),
+            "ssid" => info.ssid = Some(percent_decode(v)?),
+            "pass" => info.pass = Some(percent_decode(v)?),
             "ip" => {
-                info.ip = v.to_string();
+                info.ip = percent_decode(v)?;
                 has_ip = true
             }
             "port" => {
@@ -244,7 +244,7 @@ pub fn parse_connect_uri(uri: &str) -> Option<ConnectInfo> {
                 has_port = true
             }
             "pin" => {
-                info.pin = v.to_string();
+                info.pin = percent_decode(v)?;
                 has_pin = true
             }
             _ => {}
@@ -255,6 +255,71 @@ pub fn parse_connect_uri(uri: &str) -> Option<ConnectInfo> {
     } else {
         None
     }
+}
+
+/// Encode persen: huruf, angka, - _ . ~ dibiarkan, sisanya jadi %XX.
+pub fn percent_encode(s: &str) -> String {
+    let mut o = String::new();
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => o.push(b as char),
+            _ => o.push_str(&format!("%{:02X}", b)),
+        }
+    }
+    o
+}
+
+fn hex_val(c: u8) -> Option<u8> {
+    match c {
+        b'0'..=b'9' => Some(c - b'0'),
+        b'a'..=b'f' => Some(c - b'a' + 10),
+        b'A'..=b'F' => Some(c - b'A' + 10),
+        _ => None,
+    }
+}
+
+/// Decode persen. None jika format rusak atau bukan UTF-8 valid.
+pub fn percent_decode(s: &str) -> Option<String> {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' {
+            if i + 2 >= b.len() {
+                return None;
+            }
+            let h = hex_val(b[i + 1])?;
+            let l = hex_val(b[i + 2])?;
+            out.push(h * 16 + l);
+            i += 3;
+        } else {
+            out.push(b[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+/// Membuat URI untuk QR. Nilai di-encode, jadi SSID/password bebas karakter apa pun.
+pub fn build_connect_uri(info: &ConnectInfo) -> String {
+    let mut s = String::from("udroid://connect?");
+    if let Some(v) = &info.ssid {
+        s.push_str("ssid=");
+        s.push_str(&percent_encode(v));
+        s.push('&');
+    }
+    if let Some(v) = &info.pass {
+        s.push_str("pass=");
+        s.push_str(&percent_encode(v));
+        s.push('&');
+    }
+    s.push_str(&format!(
+        "ip={}&port={}&pin={}",
+        percent_encode(&info.ip),
+        info.port,
+        percent_encode(&info.pin)
+    ));
+    s
 }
 
 #[cfg(test)]
@@ -307,6 +372,27 @@ mod tests {
         let n = normalize(640, 1280);
         let host = denormalize(n, 1920);
         assert!((host as i32 - 960).abs() <= 2);
+    }
+
+    #[test]
+    fn uri_build_and_parse_special_chars() {
+        let info = ConnectInfo {
+            ssid: Some("My Wi-Fi&1=2".into()),
+            pass: Some("p@ss word%".into()),
+            ip: "192.168.43.1".into(),
+            port: 5000,
+            pin: "004213".into(),
+        };
+        let uri = build_connect_uri(&info);
+        assert!(!uri.contains(' '));
+        assert_eq!(parse_connect_uri(&uri), Some(info));
+    }
+
+    #[test]
+    fn percent_decode_rejects_broken() {
+        assert_eq!(percent_decode("a%20b"), Some("a b".to_string()));
+        assert_eq!(percent_decode("a%2"), None);
+        assert_eq!(percent_decode("a%zz"), None);
     }
 
     #[test]
