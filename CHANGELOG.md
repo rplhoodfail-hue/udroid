@@ -1,16 +1,13 @@
 # CHANGELOG
 Format: tanggal - perubahan - file terkait. Tambahkan entri baru di paling atas.
 
-## 2026-11-13 - Fase 0
-- Buat Cargo workspace (`Cargo.toml`, `.gitignore`).
-- `udroid-protocol`: pesan Hello/HelloOk/VideoConfig/VideoFrame/Input/Ping, encode/decode,
-  normalize/denormalize koordinat, parser URI QR. Ada unit test.
-- `udroid-core`: `Arch`, `Distro` (URL Ubuntu Base), `ProotConfig` (args proot, bind /sdcard & X11). Ada unit test.
-- Dokumen: HANDOFF.md, CHANGELOG.md, docs/ROADMAP.md, docs/UI_GUIDE.md.
-- Catatan: Rust belum tersedia di lingkungan pembuatan, kode belum dikompilasi.
-
-# CHANGELOG
-Format: tanggal - perubahan - file terkait. Tambahkan entri baru di paling atas.
+## 2026-11-13 - Core langkah 3
+- Baru `udroid-core/src/session.rs`: state machine sesi (`Session`) dengan handshake PIN waktu-konstan,
+  batas 3 percobaan PIN, tolak versi protokol salah, tolak pesan di luar urutan, teruskan input, balas Ping.
+  `SingleClientGate` memastikan hanya satu klien. 9 tes.
+- `udroid-core/src/lib.rs` menambah `pub mod session;`.
+- Keputusan: mode lokal (non-Extended) menanamkan Termux:X11 (fork, GPLv3) ke dalam app; server dijalankan
+  dari APK sendiri lewat app_process. Aplikasi jadi GPLv3. Min Android 8 untuk Main.
 
 ## 2026-11-13 - Core langkah 1 & 2
 - Protokol v2: pesan `Hello` kini membawa `max_w`, `max_h`, `max_fps` (kemampuan decoder tablet 32-bit). VERSION = 2. (`crates/udroid-protocol/src/lib.rs`)

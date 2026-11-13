@@ -4,7 +4,7 @@
 
 ## Tujuan
 Aplikasi Android: Ubuntu via proot + X11 + akselerasi GPU + akses storage/USB.
-Dua mode: **Main** (host) dan **Extended** (tablet/HP kedua, min API 19, target 32-bit)
+Dua mode: **Main** (host, min Android 8) dan **Extended** (tablet/HP kedua, min API 19, target 32-bit)
 yang menampilkan layar host lewat H.264 dan mengirim balik input.
 
 ## Keputusan arsitektur
@@ -14,32 +14,34 @@ yang menampilkan layar host lewat H.264 dan mengirim balik input.
 | Input | Channel terpisah, koordinat ternormalisasi 0..65535 | Bebas resolusi |
 | Koneksi | Hotspot host + QR `udroid://connect?...` + PIN | Mirip SHAREit |
 | Bahasa | Rust (inti), Kotlin (Main), Java tipis (Extended, API 19, 32-bit) | Rust/NDK modern min API 21 |
-| X server | Integrasi Termux:X11 | Sudah matang |
+| X11 lokal | Fork Termux:X11 ditanam di app; server via `app_process` dari APK sendiri | Sudah matang; satu APK |
+| Lisensi | GPLv3 (konsekuensi menanam Termux:X11) | Wajib |
 | GPU | virglrenderer/Zink (non-root), chroot jika root | Bionic vs glibc |
 | Target SDK | 28 | Android 10+ blokir exec dari data app |
 | Extended 32-bit | Hello membawa max_w/max_h/max_fps; host sesuaikan encoder | Decoder tablet lama terbatas |
+| Rootfs | Perlu paket `xkb-data` di Ubuntu untuk X server | Hindari error xkbcomp |
 
 ## Struktur
 - `crates/udroid-protocol`: pesan v2, normalisasi koordinat, parser QR (SELESAI)
-- `crates/udroid-core`: distro/URL rootfs, pembuat argumen proot, `input.rs` penerjemah input->X11 (SELESAI)
+- `crates/udroid-core`: distro, proot, `input.rs` (input->X11), `session.rs` (handshake PIN) (SELESAI)
 - `android/app`, `android/extended-client`: BELUM
 - `docs/`: UI_GUIDE.md, ROADMAP.md
 
 ## Status core
-- [x] 1. Protokol v2 (max_w/max_h/max_fps)
+- [x] 1. Protokol v2
 - [x] 2. Penerjemah input -> X11
-- [ ] 3. Sesi & handshake PIN (state machine)
+- [x] 3. Sesi & handshake PIN
 - [ ] 4. Pembuat PIN + URI QR
 - [ ] 5. Logika installer rootfs (folder, checksum, rencana langkah)
 - [ ] 6. Pengaturan encoder otomatis dari kemampuan tablet
 
-Fase berikutnya: 1 Gradle+JNI, 2 X11, 3 OTG+overlay, 4 storage+GPU, 5 Extended, 6 USB.
+Fase berikutnya: 1 Gradle+JNI, 2 X11 (tanam Termux:X11), 3 OTG+overlay, 4 storage+GPU, 5 Extended, 6 USB.
 
 ## Lingkungan kerja
 Termux, folder `~/udroid`, tes: `cargo test`. Build APK nanti via PC/Android Studio atau GitHub Actions.
 
 ## Langkah berikutnya
-Core langkah 3 (sesi & handshake PIN).
+Core langkah 4 (pembuat PIN + URI QR).
 
 ## Yang sudah dicoba / gagal
 (kosong)

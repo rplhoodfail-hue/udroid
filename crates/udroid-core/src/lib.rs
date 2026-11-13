@@ -2,3 +2,4 @@
 pub mod distro;
 pub mod proot;
 pub mod input;
+pub mod session;
