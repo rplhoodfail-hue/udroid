@@ -1,0 +1,45 @@
+# HANDOFF - Udroid (Ubuntu di Android, Rust)
+
+> Baca file ini dulu di sesi chatbot baru. Perbarui setiap selesai satu langkah.
+
+## Tujuan
+Aplikasi Android: Ubuntu via proot + X11 + akselerasi GPU + akses storage/USB.
+Dua mode: **Main** (host) dan **Extended** (tablet/HP kedua, min API 19, target 32-bit)
+yang menampilkan layar host lewat H.264 dan mengirim balik input.
+
+## Keputusan arsitektur
+| Hal | Keputusan | Alasan |
+|---|---|---|
+| Streaming | MediaCodec H.264 -> TCP/UDP mentah, BUKAN VLC | VLC latensi tinggi & tanpa input |
+| Input | Channel terpisah, koordinat ternormalisasi 0..65535 | Bebas resolusi |
+| Koneksi | Hotspot host + QR `udroid://connect?...` + PIN | Mirip SHAREit |
+| Bahasa | Rust (inti), Kotlin (Main), Java tipis (Extended, API 19, 32-bit) | Rust/NDK modern min API 21 |
+| X server | Integrasi Termux:X11 | Sudah matang |
+| GPU | virglrenderer/Zink (non-root), chroot jika root | Bionic vs glibc |
+| Target SDK | 28 | Android 10+ blokir exec dari data app |
+| Extended 32-bit | Hello membawa max_w/max_h/max_fps; host sesuaikan encoder | Decoder tablet lama terbatas |
+
+## Struktur
+- `crates/udroid-protocol`: pesan v2, normalisasi koordinat, parser QR (SELESAI)
+- `crates/udroid-core`: distro/URL rootfs, pembuat argumen proot, `input.rs` penerjemah input->X11 (SELESAI)
+- `android/app`, `android/extended-client`: BELUM
+- `docs/`: UI_GUIDE.md, ROADMAP.md
+
+## Status core
+- [x] 1. Protokol v2 (max_w/max_h/max_fps)
+- [x] 2. Penerjemah input -> X11
+- [ ] 3. Sesi & handshake PIN (state machine)
+- [ ] 4. Pembuat PIN + URI QR
+- [ ] 5. Logika installer rootfs (folder, checksum, rencana langkah)
+- [ ] 6. Pengaturan encoder otomatis dari kemampuan tablet
+
+Fase berikutnya: 1 Gradle+JNI, 2 X11, 3 OTG+overlay, 4 storage+GPU, 5 Extended, 6 USB.
+
+## Lingkungan kerja
+Termux, folder `~/udroid`, tes: `cargo test`. Build APK nanti via PC/Android Studio atau GitHub Actions.
+
+## Langkah berikutnya
+Core langkah 3 (sesi & handshake PIN).
+
+## Yang sudah dicoba / gagal
+(kosong)

@@ -1,0 +1,4 @@
+//! Inti manajer Ubuntu: definisi distro + pembuat perintah proot.
+pub mod distro;
+pub mod proot;
+pub mod input;

@@ -1,0 +1,6 @@
+[package]
+name = "udroid-protocol"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
