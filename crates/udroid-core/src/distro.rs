@@ -30,10 +30,16 @@ pub struct Distro {
     pub name: String,
     /// Nomor rilis, mis. "24.04"
     pub release: String,
-    /// Versi patch pada nama file, mis. "24.04.1"
+    /// Versi patch pada nama file, mis. "24.04.5"
     /// (cek versi terbaru di cdimage.ubuntu.com sebelum dipakai)
     pub tarball_version: String,
 }
+
+/// Rilis & patch Ubuntu Base default. Dicek di cdimage.ubuntu.com pada 2026-11-13.
+/// Canonical menghapus tarball patch lama dari folder `release`, jadi nilai ini
+/// perlu dicek berkala (nomor lama akan 404).
+pub const DEFAULT_RELEASE: &str = "24.04";
+pub const DEFAULT_PATCH_VERSION: &str = "24.04.5";
 
 impl Distro {
     pub fn ubuntu_lts(release: &str, patch_version: &str) -> Distro {
@@ -44,13 +50,34 @@ impl Distro {
         }
     }
 
-    pub fn download_url(&self, arch: Arch) -> String {
+    /// Ubuntu 24.04.5 (versi yang terverifikasi ada di server).
+    pub fn default_ubuntu() -> Distro {
+        Distro::ubuntu_lts(DEFAULT_RELEASE, DEFAULT_PATCH_VERSION)
+    }
+
+    /// Nama berkas tarball, mis. "ubuntu-base-24.04.5-base-arm64.tar.gz".
+    pub fn tarball_name(&self, arch: Arch) -> String {
         format!(
-            "https://cdimage.ubuntu.com/ubuntu-base/releases/{rel}/release/ubuntu-base-{ver}-base-{arch}.tar.gz",
-            rel = self.release,
+            "ubuntu-base-{ver}-base-{arch}.tar.gz",
             ver = self.tarball_version,
             arch = arch.ubuntu_name()
         )
+    }
+
+    fn base_url(&self) -> String {
+        format!(
+            "https://cdimage.ubuntu.com/ubuntu-base/releases/{rel}/release",
+            rel = self.release
+        )
+    }
+
+    pub fn download_url(&self, arch: Arch) -> String {
+        format!("{}/{}", self.base_url(), self.tarball_name(arch))
+    }
+
+    /// Berkas SHA256SUMS resmi di folder yang sama (dibaca dengan `installer::find_checksum`).
+    pub fn checksums_url(&self) -> String {
+        format!("{}/SHA256SUMS", self.base_url())
     }
 }
 
@@ -70,6 +97,19 @@ mod tests {
         assert_eq!(
             d.download_url(Arch::Arm64),
             "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.1-base-arm64.tar.gz"
+        );
+    }
+    #[test]
+    fn default_ubuntu_urls() {
+        let d = Distro::default_ubuntu();
+        assert_eq!(d.tarball_name(Arch::Armhf), "ubuntu-base-24.04.5-base-armhf.tar.gz");
+        assert_eq!(
+            d.download_url(Arch::Arm64),
+            "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz"
+        );
+        assert_eq!(
+            d.checksums_url(),
+            "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/SHA256SUMS"
         );
     }
 }
