@@ -1,6 +1,19 @@
 # CHANGELOG
 Format: tanggal - perubahan - file terkait. Tambahkan entri baru di paling atas.
 
+## 2026-12-02 - Fase 1b + 1e: proyek Gradle, layar awal, CI
+- Hasil `cargo test -p udroid-core` di Termux: 54 tes hijau (termasuk `encoder` dan `bridge`).
+- Baru proyek Gradle di `android/`: `settings.gradle.kts`, `build.gradle.kts` (AGP 8.7.3, Kotlin 2.0.21),
+  `gradle.properties`, `app/build.gradle.kts` (minSdk 26, targetSdk 28, 3 ABI, `useLegacyPackaging = true`
+  agar `.so` bisa dieksekusi), `AndroidManifest.xml` (izin INTERNET), tema terang/gelap mengikuti sistem.
+- Baru `MainActivity.kt`: layar awal (kartu "Pasang Ubuntu"/"Buka Ubuntu" + "Jalankan sebagai Extended"
+  nonaktif) dan uji JNI (menampilkan ABI + nama tarball dari Rust; pesan ramah bila pustaka gagal dimuat).
+  Tombol Pasang masih Toast (logika di Fase 1c).
+- Baru `.github/workflows/android.yml`: tes core, build `.so` (cargo-ndk), `gradle assembleDebug`
+  (Gradle 8.10.2 tanpa wrapper), unggah APK debug sebagai artifact.
+- CATATAN: Gradle/Kotlin/CI BELUM pernah dijalankan; build pertama di GitHub mungkin butuh perbaikan kecil.
+  `udroid-jni` baru pertama kali dikompilasi di CI.
+
 ## 2026-12-02 - Fase 1a: jembatan JNI (Rust <-> Kotlin)
 - Baru `udroid-core/src/bridge.rs` (+ `pub mod bridge;` di `lib.rs`): fungsi murni yang dipanggil Kotlin:
   `plan_install` (rencana pemasangan sebagai array string, pemisah U+001F), `overall_percent`,
