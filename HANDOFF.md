@@ -49,7 +49,7 @@ Fase berikutnya: (1 di atas), 2 X11 (tanam Termux:X11), 3 OTG+overlay, 4 storage
 Termux, folder `~/udroid`, tes: `cargo test`. Build APK nanti via PC/Android Studio atau GitHub Actions.
 
 ## Langkah berikutnya
-1. Di Termux: `bash scripts/collect-proot-termux.sh` (hasil: `android/proot-libs/arm64-v8a/{libproot.so,libproot-loader.so,libtalloc.so}`); kirim keluaran `patchelf --print-needed`-nya bila ada yang aneh.
+1. Di Termux: `bash scripts/collect-proot-termux.sh` (hasil: `android/proot-libs/arm64-v8a/lib*.so`: proot, loader, talloc, android-shmem, dst.); kirim keluaran dependensinya bila ada yang aneh.
 2. Commit + push; CI membundel binary itu; pasang APK; tekan "Pasang Ubuntu" (butuh ~1 GB kosong + internet).
 3. Setelah selesai tekan "Buka Ubuntu": harus tampil nama Ubuntu 24.04 (Fase 1 selesai). Bila gagal, kirim teks error di layar.
 4. Berikutnya: terminal interaktif (1d penuh), lalu Fase 2 (X11).
@@ -60,4 +60,4 @@ Termux, folder `~/udroid`, tes: `cargo test`. Build APK nanti via PC/Android Stu
 - Beberapa perangkat butuh `PROOT_NO_SECCOMP=1`.
 
 ## Yang sudah dicoba / gagal
-(kosong)
+- 2026-12-02: ekstrak gagal `libandroid-shmem.so not found` (script lama hanya menyertakan libtalloc). Diperbaiki: script kini menelusuri semua dependensi. Perlu dijalankan ulang di Termux lalu push.

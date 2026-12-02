@@ -1,6 +1,13 @@
 # CHANGELOG
 Format: tanggal - perubahan - file terkait. Tambahkan entri baru di paling atas.
 
+## 2026-12-02 - Perbaikan script proot (dependensi libandroid-shmem)
+- Uji di HP: unduh + verifikasi SHA-256 sukses; ekstrak gagal: `libandroid-shmem.so not found` (proot Termux
+  butuh libandroid-shmem selain libtalloc).
+- `scripts/collect-proot-termux.sh`: kini menelusuri dependensi secara rekursif (NEEDED), menyalin yang ada di
+  `$PREFIX/lib` (bukan lib sistem) sebagai `lib*.so`, mengganti nama dependensi & soname dengan patchelf,
+  lalu mencetak dependensi tiap berkas. Memasang `libandroid-shmem` otomatis.
+
 ## 2026-12-02 - Fase 1c (+1d sementara): installer Kotlin
 - Konfirmasi di HP (arm64-v8a): build CI hijau, JNI termuat, layar awal tampil "Inti siap".
 - Baru `Proot.kt` (path binary di nativeLibraryDir, env proot + `LD_LIBRARY_PATH`, `findRootfs`),
