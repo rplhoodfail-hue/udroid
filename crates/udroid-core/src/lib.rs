@@ -6,3 +6,4 @@ pub mod session;
 pub mod pairing;
 pub mod installer;
 pub mod encoder;
+pub mod bridge;

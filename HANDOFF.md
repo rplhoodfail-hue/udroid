@@ -28,7 +28,9 @@ yang menampilkan layar host lewat H.264 dan mengirim balik input.
 ## Struktur
 - `crates/udroid-protocol`: pesan v2, normalisasi koordinat, parser QR (SELESAI)
 - `crates/udroid-core`: distro, proot, `input.rs`, `session.rs`, `pairing.rs`, `installer.rs`, `encoder.rs` (SELESAI; `encoder.rs` belum dites)
-- `android/app`, `android/extended-client`: BELUM
+- `crates/udroid-core/src/bridge.rs` + `crates/udroid-jni`: jembatan JNI (Fase 1a, BELUM dikompilasi)
+- `android/app`: baru `Native.kt`; Gradle/Manifest/UI BELUM. `android/extended-client`: BELUM
+- `scripts/build-android-rust.sh`: build .so via cargo-ndk
 - `docs/`: UI_GUIDE.md, ROADMAP.md
 
 ## Status core
@@ -39,20 +41,27 @@ yang menampilkan layar host lewat H.264 dan mengirim balik input.
 - [x] 5. Logika installer rootfs (`installer.rs`; BELUM dites, jalankan `cargo test`)
 - [x] 6. Pengaturan encoder otomatis dari kemampuan tablet (`encoder.rs`; BELUM dites, jalankan `cargo test`)
 
-Fase berikutnya: 1 Gradle+JNI, 2 X11 (tanam Termux:X11), 3 OTG+overlay, 4 storage+GPU, 5 Extended, 6 USB.
+Fase 1 dipecah: **1a JNI (selesai, belum dites)**, 1b Gradle+Manifest+layar awal, 1c installer Kotlin (unduh/verifikasi/ekstrak/apt), 1d terminal `lsb_release -a`, 1e GitHub Actions build APK.
+Fase berikutnya: (1 di atas), 2 X11 (tanam Termux:X11), 3 OTG+overlay, 4 storage+GPU, 5 Extended, 6 USB.
 
 ## Lingkungan kerja
 Termux, folder `~/udroid`, tes: `cargo test`. Build APK nanti via PC/Android Studio atau GitHub Actions.
 
 ## Langkah berikutnya
 1. Jalankan `cargo test` di Termux (cek `installer.rs` & `encoder.rs`), commit.
-2. Fase 1: Gradle + JNI di `android/app` (download/extract rootfs lewat `installer.rs`, proot, `lsb_release -a`).
+2. Tambah file Fase 1a, `cargo test -p udroid-core`, commit.
+3. Fase 1b: Gradle + Manifest + MainActivity (kartu "Pasang Ubuntu"). Butuh dari pengguna: binary proot per ABI sebagai `libproot.so` + `libproot-loader.so` di `jniLibs` (Termux `proot` / build sendiri). Saya tidak bisa mengunduhnya di sandbox.
 
 
 ## Catatan
 - Tarball Ubuntu: pakai `Distro::default_ubuntu()` (24.04.5, dicek 2026-11-13). Canonical menghapus patch lama,
   jadi cek ulang berkala. Hash diambil dari `checksums_url()` lalu `find_checksum`.
 - `cargo test` core langkah 1-5 sudah hijau di Termux.
+
+## Risiko yang perlu dicek di perangkat nyata (Fase 1c/1d)
+- Ekstrak lewat `proot --link2symlink -0 /system/bin/tar -xzf`: toybox tar mungkin gagal pada entri `dev/` (mknod); bila ya, tambah `--exclude`.
+- Perlu `extractNativeLibs=true` agar `libproot.so` bisa dieksekusi dari `nativeLibraryDir`.
+- Beberapa perangkat butuh `PROOT_NO_SECCOMP=1`.
 
 ## Yang sudah dicoba / gagal
 (kosong)

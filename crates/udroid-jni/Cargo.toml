@@ -1,0 +1,12 @@
+[package]
+name = "udroid-jni"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "udroid_jni"
+crate-type = ["cdylib"]
+
+[dependencies]
+udroid-core = { path = "../udroid-core" }
+jni = "0.21"

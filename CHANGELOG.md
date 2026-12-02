@@ -1,6 +1,20 @@
 # CHANGELOG
 Format: tanggal - perubahan - file terkait. Tambahkan entri baru di paling atas.
 
+## 2026-12-02 - Fase 1a: jembatan JNI (Rust <-> Kotlin)
+- Baru `udroid-core/src/bridge.rs` (+ `pub mod bridge;` di `lib.rs`): fungsi murni yang dipanggil Kotlin:
+  `plan_install` (rencana pemasangan sebagai array string, pemisah U+001F), `overall_percent`,
+  `find_tarball_checksum`, `proot_shell_args` (shell interaktif atau `bash -lc <perintah>`),
+  `proot_extract_args` (`proot --link2symlink -0 /system/bin/tar -xzf ...`), `proot_env`
+  (`PROOT_TMP_DIR`, `PROOT_LOADER`). 7 tes.
+- Baru crate `crates/udroid-jni` (cdylib `libudroid_jni.so`, dependency `jni 0.21`): pembungkus tipis,
+  tanpa logika. Terdaftar di `members` pada `Cargo.toml` root.
+- Baru `android/app/src/main/java/dev/udroid/app/Native.kt` (package `dev.udroid.app`, ganti bila perlu
+  sekaligus nama fungsi `Java_dev_udroid_app_Native_*` di Rust).
+- Baru `scripts/build-android-rust.sh` (cargo-ndk, 3 ABI, API 26) dan `.gitignore`.
+- CATATAN: sesi ini tidak punya cargo/NDK: `bridge.rs` & `udroid-jni` BELUM dikompilasi/dites.
+  Jalankan `cargo test -p udroid-core` di Termux (crate jni butuh unduh dependency; build .so di PC/CI).
+
 ## 2026-12-02 - Core langkah 6
 - Baru `udroid-core/src/encoder.rs`: `ClientCaps`, `EncoderSettings`, `plan_encoder()` dan `settings_from_hello()`.
   Resolusi dimuat ke batas decoder & layar klien (tanpa memperbesar, rasio terjaga, dimensi genap, kotak decoder
