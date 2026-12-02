@@ -5,4 +5,4 @@ pub mod input;
 pub mod session;
 pub mod pairing;
 pub mod installer;
-
+pub mod encoder;

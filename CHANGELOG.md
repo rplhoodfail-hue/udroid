@@ -1,6 +1,31 @@
 # CHANGELOG
 Format: tanggal - perubahan - file terkait. Tambahkan entri baru di paling atas.
 
+## 2026-12-02 - Core langkah 6
+- Baru `udroid-core/src/encoder.rs`: `ClientCaps`, `EncoderSettings`, `plan_encoder()` dan `settings_from_hello()`.
+  Resolusi dimuat ke batas decoder & layar klien (tanpa memperbesar, rasio terjaga, dimensi genap, kotak decoder
+  diputar mengikuti orientasi host), fps dibatasi 1..60 (0 = 30), bitrate ~0,07 bit/piksel/frame dijepit 0,5-12 Mbps,
+  keyframe tiap 2 detik. Nilai 0 dari klien = tidak diketahui -> default aman 1280x720@30. 10 tes.
+- `udroid-core/src/lib.rs` menambah `pub mod encoder;`.
+- CATATAN: sesi ini tidak punya cargo, jadi tes BELUM dijalankan. Jalankan `cargo test` di Termux dulu.
+- Core (langkah 1-6) selesai. Berikutnya Fase 1 (Gradle + JNI).
+
+## 2026-11-13 - Versi tarball Ubuntu
+- Dicek di cdimage.ubuntu.com: tarball terbaru 24.04.5 (patch 24.04.1/.2 sudah dihapus dari folder `release`, akan 404).
+- `distro.rs`: tambah `DEFAULT_RELEASE`, `DEFAULT_PATCH_VERSION` (24.04.5), `Distro::default_ubuntu()`,
+  `tarball_name()`, `checksums_url()`; `download_url()` memakainya. +1 tes.
+
+## 2026-11-13 - Aturan kerja
+- `HANDOFF.md`: tambah aturan kerja (tanpa zip; setiap perubahan disertai `cargo test && git add . && git commit`).
+
+## 2026-11-13 - Core langkah 5
+- Baru `udroid-core/src/installer.rs`: `InstallPlan` (langkah: buat folder, unduh, verifikasi checksum, ekstrak,
+  tulis resolv.conf, `apt-get install xkb-data` di proot, hapus tmp), `InstallStep` dengan label ramah pengguna & bobot,
+  `overall_percent` (progres 0..100, aman untuk NaN/di luar rentang), SHA-256 bertahap tanpa dependency,
+  `checksum_matches` (waktu-konstan), `find_checksum` (parser SHA256SUMS), `is_installed`. 11 tes.
+- `udroid-core/src/lib.rs` menambah `pub mod installer;`.
+- CATATAN: sesi ini tidak punya cargo, jadi tes BELUM dijalankan. Jalankan `cargo test` di Termux dulu.
+
 ## 2026-11-13 - Core langkah 4
 - Protokol: tambah `percent_encode`, `percent_decode`, `build_connect_uri`; `parse_connect_uri` kini men-decode nilai
   (SSID/password boleh berisi spasi, &, =, %). +2 tes. (`udroid-protocol/src/lib.rs`)
