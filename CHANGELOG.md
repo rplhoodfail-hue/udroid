@@ -1,6 +1,21 @@
 # CHANGELOG
 Format: tanggal - perubahan - file terkait. Tambahkan entri baru di paling atas.
 
+## 2026-12-02 - Fase 1c (+1d sementara): installer Kotlin
+- Konfirmasi di HP (arm64-v8a): build CI hijau, JNI termuat, layar awal tampil "Inti siap".
+- Baru `Proot.kt` (path binary di nativeLibraryDir, env proot + `LD_LIBRARY_PATH`, `findRootfs`),
+  `Installer.kt` (menjalankan rencana dari Rust: unduh dengan progres, SHA-256, ekstrak lewat proot,
+  tulis resolv.conf (hapus symlink dulu), apt di proot, bersih-bersih; batal; error ramah).
+  Ekstrak dianggap berhasil bila `usr/bin/bash` ada walau tar keluar non-nol; langkah apt yang gagal
+  hanya jadi peringatan (rootfs tetap bisa dipakai).
+- `MainActivity.kt`: tombol Pasang -> progres + Batal; "Buka Ubuntu" menjalankan
+  `lsb_release -a || cat /etc/os-release` dan menampilkan hasilnya (terminal interaktif menyusul).
+  Catatan: ubuntu-base tidak menyertakan `lsb_release`, jadi dipakai cadangan `os-release`.
+- Baru `scripts/collect-proot-termux.sh` (jalankan di Termux): salin proot, loader, libtalloc ke
+  `android/proot-libs/arm64-v8a/` (patchelf agar nama jadi lib*.so).
+- `.github/workflows/android.yml`: salin `android/proot-libs/` ke `jniLibs` sebelum Gradle.
+- CATATAN: belum pernah dijalankan di perangkat. proot berlisensi GPLv2 (sesuai GPLv3 app); sertakan sumbernya saat rilis.
+
 ## 2026-12-02 - Fase 1b + 1e: proyek Gradle, layar awal, CI
 - Hasil `cargo test -p udroid-core` di Termux: 54 tes hijau (termasuk `encoder` dan `bridge`).
 - Baru proyek Gradle di `android/`: `settings.gradle.kts`, `build.gradle.kts` (AGP 8.7.3, Kotlin 2.0.21),

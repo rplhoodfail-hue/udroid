@@ -28,8 +28,8 @@ yang menampilkan layar host lewat H.264 dan mengirim balik input.
 ## Struktur
 - `crates/udroid-protocol`: pesan v2, normalisasi koordinat, parser QR (SELESAI)
 - `crates/udroid-core`: distro, proot, `input.rs`, `session.rs`, `pairing.rs`, `installer.rs`, `encoder.rs`, `bridge.rs` (SELESAI, 54 tes hijau di Termux)
-- `crates/udroid-jni`: pembungkus JNI (cdylib). BELUM pernah dikompilasi (pertama kali di CI)
-- `android/`: proyek Gradle + `Native.kt` + `MainActivity.kt` (layar awal). BELUM pernah dibuild. `android/extended-client`: BELUM
+- `crates/udroid-jni`: pembungkus JNI (cdylib). terbukti dikompilasi & termuat di HP
+- `android/`: proyek Gradle + `Native.kt`, `MainActivity.kt`, `Proot.kt`, `Installer.kt`. `android/extended-client`: BELUM
 - `.github/workflows/android.yml`: CI (tes core, build .so, assembleDebug, unggah APK)
 - `scripts/build-android-rust.sh`: build .so via cargo-ndk
 - `docs/`: UI_GUIDE.md, ROADMAP.md
@@ -42,19 +42,17 @@ yang menampilkan layar host lewat H.264 dan mengirim balik input.
 - [x] 5. Logika installer rootfs (`installer.rs`, tes hijau)
 - [x] 6. Pengaturan encoder otomatis dari kemampuan tablet (`encoder.rs`, tes hijau)
 
-Fase 1 dipecah: **1a JNI (selesai, tes core hijau)**, **1b Gradle+layar awal (ditulis, belum dibuild)**, 1c installer Kotlin (unduh/verifikasi/ekstrak/apt), 1d terminal `lsb_release -a`, **1e GitHub Actions (ditulis, belum dijalankan)**.
+Fase 1 dipecah: **1a JNI (selesai, tes core hijau)**, **1b Gradle+layar awal (TERBUKTI jalan di HP)**, **1c installer Kotlin (ditulis, belum diuji)**, 1d terminal (sementara: satu perintah, hasil ditampilkan), **1e CI (terbukti hijau)**.
 Fase berikutnya: (1 di atas), 2 X11 (tanam Termux:X11), 3 OTG+overlay, 4 storage+GPU, 5 Extended, 6 USB.
 
 ## Lingkungan kerja
 Termux, folder `~/udroid`, tes: `cargo test`. Build APK nanti via PC/Android Studio atau GitHub Actions.
 
 ## Langkah berikutnya
-1. Tambah file Fase 1b/1e, commit, `git push` ke GitHub; buka tab Actions, perbaiki error build bila ada (kirim lognya).
-2. Unduh APK debug dari artifact; pasang di HP; layar awal harus menampilkan "Inti siap (arm64-v8a)".
-3. Fase 1c: installer Kotlin (unduh, verifikasi SHA-256, ekstrak lewat proot, apt). Butuh dari pengguna:
-   binary proot per ABI sebagai `libproot.so` + `libproot-loader.so` di `android/app/src/main/jniLibs/<abi>/`
-   (Termux `proot` / build sendiri). Saya tidak bisa mengunduhnya di sandbox. Catatan: `.gitignore` mengabaikan
-   `jniLibs/`; untuk CI, simpan binary proot di `android/proot-libs/` lalu salin saat build (diputuskan di 1c).
+1. Di Termux: `bash scripts/collect-proot-termux.sh` (hasil: `android/proot-libs/arm64-v8a/{libproot.so,libproot-loader.so,libtalloc.so}`); kirim keluaran `patchelf --print-needed`-nya bila ada yang aneh.
+2. Commit + push; CI membundel binary itu; pasang APK; tekan "Pasang Ubuntu" (butuh ~1 GB kosong + internet).
+3. Setelah selesai tekan "Buka Ubuntu": harus tampil nama Ubuntu 24.04 (Fase 1 selesai). Bila gagal, kirim teks error di layar.
+4. Berikutnya: terminal interaktif (1d penuh), lalu Fase 2 (X11).
 
 ## Risiko yang perlu dicek di perangkat nyata (Fase 1c/1d)
 - Ekstrak lewat `proot --link2symlink -0 /system/bin/tar -xzf`: toybox tar mungkin gagal pada entri `dev/` (mknod); bila ya, tambah `--exclude`.
